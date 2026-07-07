@@ -11,6 +11,8 @@ const DEPARTMENTS = [
 
 function ExamManagement() {
   const [exams, setExams] = useState([]);
+  const [rooms, setRooms] = useState([]);
+  const [facultyList, setFacultyList] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
@@ -32,7 +34,9 @@ function ExamManagement() {
     time: '09:30 AM',
     duration: 3,
     department: DEPARTMENTS[0],
-    numberOfStudents: 30
+    numberOfStudents: 30,
+    invigilatorId: '',
+    roomId: ''
   });
 
   const [formValidationError, setFormValidationError] = useState('');
@@ -61,9 +65,29 @@ function ExamManagement() {
     }
   };
 
+  // Fetch Auxiliary lists (active rooms and faculty profiles)
+  const fetchRoomsAndFaculty = async () => {
+    try {
+      const [rRes, fRes] = await Promise.all([
+        axios.get('/api/room'),
+        axios.get('/api/faculty')
+      ]);
+      if (rRes.data && rRes.data.success) {
+        // Filter to display only active/available rooms
+        setRooms(rRes.data.data.filter(r => r.availability));
+      }
+      if (fRes.data && fRes.data.success) {
+        setFacultyList(fRes.data.data);
+      }
+    } catch (err) {
+      console.error('Failed to load auxiliary scheduling lists:', err);
+    }
+  };
+
   useEffect(() => {
     fetchExams();
-  }, [department, sortOrder]); // Auto-fetch on department filter or sorting change
+    fetchRoomsAndFaculty();
+  }, [department, sortOrder]); // Re-fetch on filter or sorting change
 
   const handleSearchSubmit = (e) => {
     e.preventDefault();
@@ -78,7 +102,9 @@ function ExamManagement() {
       time: '09:30 AM',
       duration: 3,
       department: DEPARTMENTS[0],
-      numberOfStudents: 30
+      numberOfStudents: 30,
+      invigilatorId: '',
+      roomId: ''
     });
     setFormValidationError('');
     setShowAddModal(true);
@@ -95,7 +121,9 @@ function ExamManagement() {
       time: exam.time,
       duration: exam.duration,
       department: exam.department,
-      numberOfStudents: exam.numberOfStudents
+      numberOfStudents: exam.numberOfStudents,
+      invigilatorId: exam.invigilatorId || '',
+      roomId: exam.roomId || ''
     });
     setFormValidationError('');
     setShowEditModal(true);
@@ -304,10 +332,10 @@ function ExamManagement() {
                   <table className="table table-dark table-hover border-secondary border-opacity-10 align-middle">
                     <thead>
                       <tr className="text-secondary small">
-                        <th scope="col" style={{ width: '25%' }}>Subject / Semester</th>
+                        <th scope="col" style={{ width: '22%' }}>Subject / Semester</th>
                         <th 
                           scope="col" 
-                          style={{ width: '20%', cursor: 'pointer' }}
+                          style={{ width: '18%', cursor: 'pointer' }}
                           onClick={toggleSortOrder}
                           title="Toggle sort order by date"
                         >
@@ -316,10 +344,11 @@ function ExamManagement() {
                             ({sortOrder === 'date_asc' ? 'oldest' : 'newest'})
                           </span>
                         </th>
-                        <th scope="col" style={{ width: '15%' }}>Time Slot</th>
+                        <th scope="col" style={{ width: '12%' }}>Time Slot</th>
                         <th scope="col" style={{ width: '15%' }}>Department</th>
-                        <th scope="col" style={{ width: '15%' }}>Students / Hours</th>
-                        <th scope="col" className="text-end" style={{ width: '10%' }}>Actions</th>
+                        <th scope="col" style={{ width: '12%' }}>Students / Hours</th>
+                        <th scope="col" style={{ width: '15%' }}>Assigned Staff / Hall</th>
+                        <th scope="col" className="text-end" style={{ width: '6%' }}>Actions</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -347,7 +376,28 @@ function ExamManagement() {
                           </td>
                           <td>
                             <div className="text-white small">{exam.numberOfStudents} Students</div>
-                            <div className="text-secondary small" style={{ fontSize: '11px' }}>Duration: {exam.duration} hrs</div>
+                            <div className="text-secondary small" style={{ fontSize: '11px' }}>{exam.duration} hrs</div>
+                          </td>
+                          <td>
+                            {exam.invigilatorName ? (
+                              <div className="fw-semibold text-white small">
+                                <i className="bi bi-person-fill text-gradient-purple-indigo me-1"></i>
+                                {exam.invigilatorName}
+                              </div>
+                            ) : (
+                              <div className="text-secondary small font-monospace" style={{ fontSize: '11px' }}>Unassigned Staff</div>
+                            )}
+                            {exam.roomNumber ? (
+                              <span 
+                                className="badge bg-purple bg-opacity-10 text-gradient-purple-indigo border border-purple border-opacity-10 mt-1 d-inline-block small"
+                                style={{ fontSize: '10px' }}
+                              >
+                                <i className="bi bi-door-open me-1"></i>
+                                Hall {exam.roomNumber}
+                              </span>
+                            ) : (
+                              <span className="text-secondary small font-monospace d-block mt-0.5" style={{ fontSize: '10px' }}>Unassigned Hall</span>
+                            )}
                           </td>
                           <td className="text-end">
                             <div className="d-flex justify-content-end gap-2">
@@ -471,6 +521,26 @@ function ExamManagement() {
                       ))}
                     </select>
                   </div>
+
+                  {/* Manual Assignment Options */}
+                  <div className="col-md-6">
+                    <label className="form-label text-secondary small">Assign Invigilator (Optional)</label>
+                    <select className="form-select glass-input" name="invigilatorId" value={formData.invigilatorId} onChange={handleInputChange}>
+                      <option value="">-- No Assignment --</option>
+                      {facultyList.map((f) => (
+                        <option key={f._id} value={f.userId}>{f.name} ({f.department})</option>
+                      ))}
+                    </select>
+                  </div>
+                  <div className="col-md-6">
+                    <label className="form-label text-secondary small">Assign Exam Hall (Optional)</label>
+                    <select className="form-select glass-input" name="roomId" value={formData.roomId} onChange={handleInputChange}>
+                      <option value="">-- No Assignment --</option>
+                      {rooms.map((r) => (
+                        <option key={r._id} value={r._id}>{r.roomNumber} (Capacity: {r.capacity})</option>
+                      ))}
+                    </select>
+                  </div>
                 </div>
 
                 <div className="d-flex justify-content-end gap-3 mt-4 pt-3 border-top border-secondary border-opacity-10">
@@ -577,6 +647,26 @@ function ExamManagement() {
                     <select className="form-select glass-input" name="department" value={formData.department} onChange={handleInputChange}>
                       {DEPARTMENTS.map((dept, idx) => (
                         <option key={idx} value={dept}>{dept}</option>
+                      ))}
+                    </select>
+                  </div>
+
+                  {/* Manual Assignment Options */}
+                  <div className="col-md-6">
+                    <label className="form-label text-secondary small">Assign Invigilator (Optional)</label>
+                    <select className="form-select glass-input" name="invigilatorId" value={formData.invigilatorId} onChange={handleInputChange}>
+                      <option value="">-- No Assignment --</option>
+                      {facultyList.map((f) => (
+                        <option key={f._id} value={f.userId}>{f.name} ({f.department})</option>
+                      ))}
+                    </select>
+                  </div>
+                  <div className="col-md-6">
+                    <label className="form-label text-secondary small">Assign Exam Hall (Optional)</label>
+                    <select className="form-select glass-input" name="roomId" value={formData.roomId} onChange={handleInputChange}>
+                      <option value="">-- No Assignment --</option>
+                      {rooms.map((r) => (
+                        <option key={r._id} value={r._id}>{r.roomNumber} (Capacity: {r.capacity})</option>
                       ))}
                     </select>
                   </div>

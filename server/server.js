@@ -10,6 +10,7 @@ const roomRoutes = require('./routes/room');
 const leaveRoutes = require('./routes/leave');
 const adminLeaveRoutes = require('./routes/adminLeave');
 const scheduleRoutes = require('./routes/schedule');
+const dashboardRoutes = require('./routes/dashboard');
 const seedDatabase = require('./config/seed');
 
 const app = express();
@@ -54,6 +55,7 @@ app.use('/api/room', roomRoutes);
 app.use('/api/leaves', leaveRoutes);
 app.use('/api/admin/leaves', adminLeaveRoutes);
 app.use('/api/schedule', scheduleRoutes);
+app.use('/api/dashboard', dashboardRoutes);
 
 // Health-check route
 app.get('/api/health', (req, res) => {

@@ -1,9 +1,32 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import axios from 'axios';
 import { useAuth } from '../context/AuthContext';
 
 function MyDuties() {
   const { user, logout } = useAuth();
+  const [duties, setDuties] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    const fetchDuties = async () => {
+      setLoading(true);
+      setError('');
+      try {
+        const response = await axios.get('/api/schedule/my-duties');
+        if (response.data && response.data.success) {
+          setDuties(response.data.data);
+        }
+      } catch (err) {
+        console.error(err);
+        setError(err.response?.data?.message || 'Failed to fetch invigilation duties.');
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchDuties();
+  }, []);
 
   return (
     <div className="position-relative min-vh-100 d-flex flex-column justify-content-between overflow-hidden">
@@ -56,51 +79,75 @@ function MyDuties() {
             </div>
           </div>
 
-          {/* Dummy Duties List */}
+          {/* Duties List */}
           <div className="col-lg-8">
-            <div className="glass-card p-4">
+            <div className="glass-card p-4 h-100">
               <h3 className="brand-font fs-5 mb-4">Upcoming Duties</h3>
               
-              <div className="table-responsive">
-                <table className="table table-dark table-hover border-secondary border-opacity-10 align-middle">
-                  <thead>
-                    <tr className="text-secondary">
-                      <th scope="col" className="small">Exam / Course</th>
-                      <th scope="col" className="small">Date & Time</th>
-                      <th scope="col" className="small">Hall</th>
-                      <th scope="col" className="small text-end">Action</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr>
-                      <td>
-                        <div className="fw-semibold">Data Structures & Algorithms (CS301)</div>
-                        <span className="text-secondary small font-monospace" style={{ fontSize: '11px' }}>Slot: Morning</span>
-                      </td>
-                      <td>Oct 12, 2026<br /><span className="text-secondary small">09:30 AM - 12:30 PM</span></td>
-                      <td><span className="badge bg-secondary bg-opacity-30 text-light border border-secondary">Room 304</span></td>
-                      <td className="text-end">
-                        <button className="btn btn-secondary-premium py-1 px-2.5 small" onClick={() => alert('Swap Request coming in Module 5!')}>
-                          Swap Duty
-                        </button>
-                      </td>
-                    </tr>
-                    <tr>
-                      <td>
-                        <div className="fw-semibold">Introduction to Artificial Intelligence (AI402)</div>
-                        <span className="text-secondary small font-monospace" style={{ fontSize: '11px' }}>Slot: Afternoon</span>
-                      </td>
-                      <td>Oct 15, 2026<br /><span className="text-secondary small">01:30 PM - 04:30 PM</span></td>
-                      <td><span className="badge bg-secondary bg-opacity-30 text-light border border-secondary">Seminar Hall A</span></td>
-                      <td className="text-end">
-                        <button className="btn btn-secondary-premium py-1 px-2.5 small" onClick={() => alert('Swap Request coming in Module 5!')}>
-                          Swap Duty
-                        </button>
-                      </td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
+              {loading ? (
+                <div className="text-center py-5">
+                  <div className="spinner-border text-primary" role="status">
+                    <span className="visually-hidden">Loading...</span>
+                  </div>
+                  <p className="text-secondary mt-3">Loading duties schedule...</p>
+                </div>
+              ) : error ? (
+                <div className="alert alert-danger" role="alert">
+                  {error}
+                </div>
+              ) : duties.length === 0 ? (
+                <div className="text-center py-5">
+                  <i className="bi bi-calendar-check text-secondary display-5 mb-3 d-block"></i>
+                  <span className="text-secondary">No invigilation duties currently assigned to you.</span>
+                </div>
+              ) : (
+                <div className="table-responsive">
+                  <table className="table table-dark table-hover border-secondary border-opacity-10 align-middle">
+                    <thead>
+                      <tr className="text-secondary">
+                        <th scope="col" className="small">Exam / Course</th>
+                        <th scope="col" className="small">Date & Time</th>
+                        <th scope="col" className="small">Hall</th>
+                        <th scope="col" className="small text-end">Action</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {duties.map((duty) => (
+                        <tr key={duty._id}>
+                          <td>
+                            <div className="fw-semibold">{duty.subject}</div>
+                            <span className="text-secondary small font-monospace" style={{ fontSize: '11px' }}>
+                              Sem: {duty.semester} | Dept: {duty.department}
+                            </span>
+                          </td>
+                          <td>
+                            {new Date(duty.date).toLocaleDateString('en-US', {
+                              year: 'numeric',
+                              month: 'short',
+                              day: 'numeric'
+                            })}
+                            <br />
+                            <span className="text-secondary small">{duty.time} ({duty.duration} hours)</span>
+                          </td>
+                          <td>
+                            <span className="badge bg-secondary bg-opacity-30 text-light border border-secondary">
+                              {duty.roomNumber || 'Not Assigned'}
+                            </span>
+                          </td>
+                          <td className="text-end">
+                            <button 
+                              className="btn btn-secondary-premium py-1 px-2.5 small" 
+                              onClick={() => alert(`Swap request for ${duty.subject} can be submitted in Swap Duties module.`)}
+                            >
+                              Swap Duty
+                            </button>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
             </div>
           </div>
 

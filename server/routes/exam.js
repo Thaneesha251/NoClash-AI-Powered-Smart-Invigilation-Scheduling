@@ -76,9 +76,25 @@ router.get('/:id', validateObjectId, async (req, res) => {
 // @desc    Create a new exam slot
 // @access  Private/Admin
 router.post('/', async (req, res) => {
-  const { subject, semester, date, time, duration, department, numberOfStudents } = req.body;
+  const { subject, semester, date, time, duration, department, numberOfStudents, invigilatorId, roomId } = req.body;
 
   try {
+    const Faculty = require('../models/Faculty');
+    const Room = require('../models/Room');
+
+    let invigilatorName = null;
+    let roomNumber = null;
+
+    if (invigilatorId) {
+      const fac = await Faculty.findOne({ userId: invigilatorId });
+      if (fac) invigilatorName = fac.name;
+    }
+
+    if (roomId) {
+      const rm = await Room.findById(roomId);
+      if (rm) roomNumber = rm.roomNumber;
+    }
+
     const exam = await Exam.create({
       subject,
       semester,
@@ -86,7 +102,11 @@ router.post('/', async (req, res) => {
       time,
       duration,
       department,
-      numberOfStudents
+      numberOfStudents,
+      invigilatorId: invigilatorId || null,
+      invigilatorName,
+      roomId: roomId || null,
+      roomNumber
     });
 
     res.status(201).json({ success: true, data: exam });
@@ -100,9 +120,34 @@ router.post('/', async (req, res) => {
 // @access  Private/Admin
 router.put('/:id', validateObjectId, async (req, res) => {
   try {
+    const Faculty = require('../models/Faculty');
+    const Room = require('../models/Room');
+
+    const updateFields = { ...req.body };
+
+    if (req.body.invigilatorId !== undefined) {
+      if (req.body.invigilatorId) {
+        const fac = await Faculty.findOne({ userId: req.body.invigilatorId });
+        updateFields.invigilatorName = fac ? fac.name : null;
+      } else {
+        updateFields.invigilatorId = null;
+        updateFields.invigilatorName = null;
+      }
+    }
+
+    if (req.body.roomId !== undefined) {
+      if (req.body.roomId) {
+        const rm = await Room.findById(req.body.roomId);
+        updateFields.roomNumber = rm ? rm.roomNumber : null;
+      } else {
+        updateFields.roomId = null;
+        updateFields.roomNumber = null;
+      }
+    }
+
     const exam = await Exam.findByIdAndUpdate(
       req.params.id,
-      req.body,
+      updateFields,
       { new: true, runValidators: true }
     );
 
