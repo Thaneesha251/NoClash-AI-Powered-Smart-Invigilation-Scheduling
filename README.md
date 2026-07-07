@@ -1,120 +1,291 @@
 # noClash — AI-Powered Smart Invigilation Scheduling
 
-noClash is a modern, web-based platform that automates invigilation duty scheduling for schools, colleges, and universities. The system utilizes an intelligent rule-based AI decision engine to assign faculty members to exam halls, detect and resolve scheduling conflicts, and suggest optimized replacement candidates.
+## 📌 Overview
 
-This repository contains the full-stack MERN application with a modular structure divided into `/server` (backend) and `/client` (frontend).
+**noClash** is an AI-powered Smart Invigilation Scheduling System designed to automate and optimize exam invigilation management for schools, colleges, and universities.
+
+The platform intelligently assigns faculty members to examination halls, detects scheduling conflicts, balances workloads, manages leave requests, and recommends suitable replacements using a rule-based AI engine.
+
+Built using the **MERN Stack (MongoDB, Express.js, React.js, Node.js)**, noClash provides separate dashboards for administrators and faculty, making exam duty management efficient, transparent, and error-free.
 
 ---
 
-## Project Structure
+# ✨ Features
+
+## 👨‍💼 Admin
+
+- Secure Login
+- Dashboard with statistics
+- Manage Faculty
+- Create and Manage Exams
+- Generate Invigilation Schedule
+- AI Conflict Detection
+- AI Replacement Suggestions
+- View Faculty Workload
+- Approve/Reject Leave Requests
+- Notifications
+- Reports and Analytics
+
+---
+
+## 👩‍🏫 Faculty
+
+- Secure Login
+- Personal Dashboard
+- View Assigned Duties
+- Apply for Leave
+- Track Leave Status
+- Receive Notifications
+- Profile Management
+
+---
+
+## 🤖 AI Features
+
+- Detect Double Bookings
+- Detect Faculty Conflicts
+- Detect Consecutive Exam Duties
+- Balance Faculty Workload
+- Recommend Replacement Faculty
+- Generate Conflict-Free Schedule
+
+---
+
+# 🛠 Tech Stack
+
+## Frontend
+
+- React.js
+- Vite
+- React Router
+- Axios
+- Bootstrap 5
+- Chart.js
+
+## Backend
+
+- Node.js
+- Express.js
+- JWT Authentication
+- bcryptjs
+
+## Database
+
+- MongoDB
+- Mongoose
+
+---
+
+# 📂 Project Structure
 
 ```text
 noClash/
-├── client/          # React.js SPA (Vite, Bootstrap 5, Axios, React Router, Chart.js)
-├── server/          # Node.js & Express API (Mongoose, JWT, bcryptjs)
-└── README.md        # This configuration guide
+│
+├── client/
+│   ├── src/
+│   ├── public/
+│   └── package.json
+│
+├── server/
+│   ├── controllers/
+│   ├── middleware/
+│   ├── models/
+│   ├── routes/
+│   ├── config/
+│   ├── seed/
+│   ├── app.js
+│   └── package.json
+│
+├── README.md
+└── .gitignore
 ```
 
 ---
 
-## Getting Started
+# 🚀 Installation
 
-Follow these step-by-step instructions to get a copy of the project running on your local machine for development and testing.
+## 1. Clone Repository
 
-### Prerequisites
-
-You need the following installed on your computer:
-1. **Node.js** (v18.0.0 or higher recommended) -> [Download Node.js](https://nodejs.org)
-2. **MongoDB Community Server** (running locally on port `27017`) -> [Download MongoDB](https://www.mongodb.com/try/download/community)
-   * *Alternatively, you can use a MongoDB Atlas cloud database instance.*
-
----
-
-### Step 1: Clone or Open the Workspace
-
-Ensure you are inside the root directory of the project:
 ```bash
-cd "c:\Users\sreejaa\OneDrive\Desktop\invigilation project"
+git clone https://github.com/Thaneesha251/NoClash-AI-Powered-Smart-Invigilation-Scheduling.git
+```
+
+Go inside the project
+
+```bash
+cd NoClash-AI-Powered-Smart-Invigilation-Scheduling
 ```
 
 ---
 
-### Step 2: Setup the Backend Server
+# 📦 Backend Setup
 
-1. Navigate to the `server` directory:
-   ```bash
-   cd server
-   ```
-2. Install the backend dependencies:
-   ```bash
-   npm install
-   ```
-3. Set up your environment variables:
-   * Copy the template `.env.example` file and name it `.env`:
-     ```bash
-     copy .env.example .env
-     ```
-   * Open the `.env` file and make sure the values are correct:
-     * `PORT=5000` (The port where the backend API listens)
-     * `MONGO_URI=mongodb://127.0.0.1:27017/noclash` (Your MongoDB connection link)
-     * `JWT_SECRET=supersecretnoclashkey123!` (A secret string used to sign security tokens)
+Move into server
 
-4. Start the backend server in development mode (runs with auto-reload using `nodemon`):
-   ```bash
-   npm run dev
-   ```
-   You should see:
-   ```text
-   Server is running on port 5000
-   MongoDB successfully connected.
-   ```
-   You can verify it is working by opening `http://localhost:5000/api/health` in your browser.
+```bash
+cd server
+```
 
----
+Install dependencies
 
-### Step 3: Setup the Frontend Client
+```bash
+npm install
+```
 
-1. Open a new terminal window/tab and navigate to the `client` directory:
-   ```bash
-   cd client
-   ```
-2. Install the frontend dependencies (if not already completed):
-   ```bash
-   npm install
-   ```
-3. Start the React development server:
-   ```bash
-   npm run dev
-   ```
-4. Access the web application:
-   * Open your browser and navigate to `http://localhost:5173` (or the port outputted in the command prompt).
-   * The landing screen will display connection feedback showing whether it successfully connected to the backend.
+Create a `.env` file
+
+```env
+PORT=5000
+MONGO_URI=mongodb://127.0.0.1:27017/noclash
+JWT_SECRET=your_secret_key
+```
+
+Run backend
+
+```bash
+npm run dev
+```
+
+Backend runs on
+
+```
+http://localhost:5000
+```
+
+Health API
+
+```
+http://localhost:5000/api/health
+```
 
 ---
 
-## Verifying Server Integration
+# 💻 Frontend Setup
 
-* If the backend server is running and connected to MongoDB, the web app's landing screen will display **"API Connected"** in green with live database health metrics.
-* If the backend server is stopped, the landing screen will display a connection failure banner with error details.
+Open another terminal
+
+```bash
+cd client
+```
+
+Install packages
+
+```bash
+npm install
+```
+
+Run frontend
+
+```bash
+npm run dev
+```
+
+Frontend runs on
+
+```
+http://localhost:5173
+```
 
 ---
 
-## Seeded Demo Credentials
+# 🗄 Database
 
-For testing role-based authentication and navigation flows, use the following credentials which are automatically seeded when the backend database starts:
+Start MongoDB before running the backend.
 
-### 1. Admin Account
-* **Email**: `admin@noclash.edu`
-* **Password**: `AdminPass123!`
-* **Role**: Admin (Redirects to `/dashboard`)
+Default Database
 
-### 2. Faculty Account 1
-* **Email**: `faculty1@noclash.edu`
-* **Password**: `FacultyPass1!`
-* **Role**: Faculty (Redirects to `/my-duties`)
+```
+noclash
+```
 
-### 3. Faculty Account 2
-* **Email**: `faculty2@noclash.edu`
-* **Password**: `FacultyPass2!`
-* **Role**: Faculty (Redirects to `/my-duties`)
+---
 
+# 🔐 Demo Credentials
+
+## Admin
+
+Email
+
+```
+admin@noclash.edu
+```
+
+Password
+
+```
+AdminPass123!
+```
+
+---
+
+## Faculty 1
+
+Email
+
+```
+faculty1@noclash.edu
+```
+
+Password
+
+```
+FacultyPass1!
+```
+
+---
+
+## Faculty 2
+
+Email
+
+```
+faculty2@noclash.edu
+```
+
+Password
+
+```
+FacultyPass2!
+```
+
+---
+
+# 🔄 Workflow
+
+1. Admin logs in.
+2. Admin creates exams.
+3. Faculty details are managed.
+4. AI generates invigilation schedule.
+5. Conflict detection engine verifies the schedule.
+6. AI suggests replacements if conflicts exist.
+7. Faculty view assigned duties.
+8. Faculty apply for leave.
+9. Admin approves or rejects leave requests.
+10. Updated schedules are reflected automatically.
+
+---
+
+# 📊 Future Enhancements
+
+- Email Notifications
+- SMS Alerts
+- Calendar Integration
+- AI Predictive Scheduling
+- PDF Schedule Export
+- Excel Report Export
+- Multi-Institution Support
+- Mobile Application
+
+---
+
+# 👥 Team
+
+**Project:** noClash — AI-Powered Smart Invigilation Scheduling
+
+Developed using the MERN Stack for smart, conflict-free exam invigilation management.
+
+---
+
+# 📄 License
+
+This project is developed for educational and hackathon purposes.
